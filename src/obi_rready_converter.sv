@@ -46,7 +46,7 @@ module obi_rready_converter #(
     .ready_i    ( rready_i     )
   );
 
-  credit_counter #(
+  cc_credit_counter #(
     .NumCredits      ( Depth ),
     .InitCreditEmpty ( 1'b0  )
   ) credit_cntr_i (
@@ -55,7 +55,7 @@ module obi_rready_converter #(
     .credit_o      (),
     .credit_give_i ( rvalid_o & rready_i ),
     .credit_take_i ( req_o & gnt_i       ),
-    .credit_init_i ( 1'b0                ),
+    .clr_i         ( 1'b0                ),
     .credit_left_o ( credit_left         ),
     .credit_crit_o (),
     .credit_full_o ()

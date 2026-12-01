@@ -27,7 +27,6 @@ module obi_isolate #(
 ) (
   input  logic     clk_i,
   input  logic     rst_ni,
-  input  logic     testmode_i,
   input  obi_req_t sbr_req_i,
   output obi_rsp_t sbr_rsp_o,
   output obi_req_t mgr_req_o,
@@ -83,7 +82,6 @@ module obi_isolate #(
     ) i_obi_err_sbr (
       .clk_i,
       .rst_ni,
-      .testmode_i,
       .obi_req_i(demux_obi_reqs[1]),
       .obi_rsp_o(demux_obi_rsps[1])
     );
@@ -203,7 +201,6 @@ module obi_isolate_intf #(
 ) (
   input  logic               clk_i,
   input  logic               rst_ni,
-  input  logic               testmode_i,
          OBI_BUS.Subordinate sbr_port,
          OBI_BUS.Manager     mgr_port,
   input  logic               isolate_i,
@@ -232,7 +229,6 @@ module obi_isolate_intf #(
   ) i_obi_isolate (
     .clk_i,
     .rst_ni,
-    .testmode_i,
     .sbr_req_i(sbr_port_req),
     .sbr_rsp_o(sbr_port_rsp),
     .mgr_req_o(mgr_port_req),

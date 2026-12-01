@@ -419,7 +419,7 @@ module obi_atop_resolver
     assign amo_operand_addr_q = '0;
   end
 
-  credit_counter #(
+  cc_credit_counter #(
     .NumCredits     (NumTxns)
   ) i_credit_counter (
     .clk_i,
@@ -427,7 +427,7 @@ module obi_atop_resolver
     .credit_o     (),
     .credit_give_i(rsp_happening),
     .credit_take_i(mgr_port_req_o.req & mgr_port_rsp_i.gnt),
-    .credit_init_i('0),
+    .clr_i        (1'b0),
     .credit_left_o(amo_available),
     .credit_crit_o(amo_last),
     .credit_full_o()
