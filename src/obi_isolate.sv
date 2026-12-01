@@ -152,13 +152,13 @@ module obi_isolate #(
     endcase  // unique case (isolate_state_q)
   end : isolate_fsm
 
-  delta_counter #(
-    .WIDTH          (PendingCntWidth),
-    .STICKY_OVERFLOW(1'b0)
+  cc_delta_counter #(
+    .Width         (PendingCntWidth),
+    .StickyOverflow(1'b0)
   ) i_counter (
     .clk_i,
     .rst_ni,
-    .clear_i   (1'b0),
+    .clr_i     (1'b0),
     .en_i      (cnt_up ^ cnt_down),
     .load_i    (1'b0),
     .down_i    (cnt_down),
