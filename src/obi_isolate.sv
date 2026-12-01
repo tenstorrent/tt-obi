@@ -27,7 +27,6 @@ module obi_isolate #(
 ) (
   input  logic     clk_i,
   input  logic     rst_ni,
-  input  logic     testmode_i,
   input  obi_req_t sbr_req_i,
   output obi_rsp_t sbr_rsp_o,
   output obi_req_t mgr_req_o,
@@ -83,7 +82,6 @@ module obi_isolate #(
     ) i_obi_err_sbr (
       .clk_i,
       .rst_ni,
-      .testmode_i,
       .obi_req_i(demux_obi_reqs[1]),
       .obi_rsp_o(demux_obi_rsps[1])
     );
@@ -152,13 +150,13 @@ module obi_isolate #(
     endcase  // unique case (isolate_state_q)
   end : isolate_fsm
 
-  delta_counter #(
-    .WIDTH          (PendingCntWidth),
-    .STICKY_OVERFLOW(1'b0)
+  cc_delta_counter #(
+    .Width         (PendingCntWidth),
+    .StickyOverflow(1'b0)
   ) i_counter (
     .clk_i,
     .rst_ni,
-    .clear_i   (1'b0),
+    .clr_i     (1'b0),
     .en_i      (cnt_up ^ cnt_down),
     .load_i    (1'b0),
     .down_i    (cnt_down),
@@ -203,7 +201,6 @@ module obi_isolate_intf #(
 ) (
   input  logic               clk_i,
   input  logic               rst_ni,
-  input  logic               testmode_i,
          OBI_BUS.Subordinate sbr_port,
          OBI_BUS.Manager     mgr_port,
   input  logic               isolate_i,
@@ -232,7 +229,6 @@ module obi_isolate_intf #(
   ) i_obi_isolate (
     .clk_i,
     .rst_ni,
-    .testmode_i,
     .sbr_req_i(sbr_port_req),
     .sbr_rsp_o(sbr_port_rsp),
     .mgr_req_o(mgr_port_req),

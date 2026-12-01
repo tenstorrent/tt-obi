@@ -16,7 +16,7 @@ module obi_demux #(
   /// The maximum number of outstanding transactions.
   parameter int unsigned       NumMaxTrans = 32'd0,
   /// The type of the port select signal.
-  parameter type               select_t    = logic [cf_math_pkg::idx_width(NumMgrPorts)-1:0]
+  parameter type               select_t    = logic [cc_pkg::idx_width(NumMgrPorts)-1:0]
 ) (
   input  logic                       clk_i,
   input  logic                       rst_ni,
@@ -34,32 +34,32 @@ module obi_demux #(
   end
 
   // stall requests to ensure in-order behavior (could be handled differently with rready)
-  localparam int unsigned CounterWidth = cf_math_pkg::idx_width(NumMaxTrans);
+  localparam int unsigned CounterWidth = cc_pkg::idx_width(NumMaxTrans);
 
   logic cnt_up, cnt_down, overflow;
   logic [CounterWidth-1:0] in_flight;
   logic sbr_port_gnt;
   logic sbr_port_rready;
   logic rsp_phase_stalled;
+  logic [NumMgrPorts-1:0] mgr_reqs;
+  logic [NumMgrPorts-1:0] mgr_connect;
 
   select_t select_d, select_q;
 
   always_comb begin : proc_req
     select_d = select_q;
     cnt_up = 1'b0;
-    for (int i = 0; i < NumMgrPorts; i++) begin
-      mgr_ports_req_o[i].req = 1'b0;
-      mgr_ports_req_o[i].a   = '0;
-    end
+    mgr_reqs = '0;
+    mgr_connect = '0;
     sbr_port_gnt = 1'b0;
 
     if (!overflow) begin
       // R-4.1.1: block source changes while a stalled R phase is active
       if (sbr_port_select_i == select_q || (!rsp_phase_stalled &&
           (in_flight == '0 || (in_flight == 1 && cnt_down)))) begin
-        mgr_ports_req_o[sbr_port_select_i].req = sbr_port_req_i.req;
-        mgr_ports_req_o[sbr_port_select_i].a   = sbr_port_req_i.a;
-        sbr_port_gnt                           = mgr_ports_rsp_i[sbr_port_select_i].gnt;
+        mgr_reqs[sbr_port_select_i]    = sbr_port_req_i.req;
+        mgr_connect[sbr_port_select_i] = 1'b1;
+        sbr_port_gnt                   = mgr_ports_rsp_i[sbr_port_select_i].gnt;
       end
     end
 
@@ -67,6 +67,11 @@ module obi_demux #(
       select_d = sbr_port_select_i;
       cnt_up = 1'b1;
     end
+  end
+
+  for (genvar i = 0; i < NumMgrPorts; i++) begin : gen_req_assign
+    assign mgr_ports_req_o[i].req = mgr_reqs[i];
+    assign mgr_ports_req_o[i].a = mgr_connect[i] ? sbr_port_req_i.a : '0;
   end
 
   assign sbr_port_rsp_o.gnt    = sbr_port_gnt;
@@ -88,14 +93,14 @@ module obi_demux #(
   // R-6: retire the active response only after its R phase transfer completes
   assign cnt_down = sbr_port_rsp_o.rvalid && sbr_port_rready;
 
-  delta_counter #(
-    .WIDTH           ( CounterWidth ),
-    .STICKY_OVERFLOW ( 1'b0         )
+  cc_delta_counter #(
+    .Width          ( CounterWidth ),
+    .StickyOverflow ( 1'b0         )
   ) i_counter (
     .clk_i,
     .rst_ni,
 
-    .clear_i   ( 1'b0                           ),
+    .clr_i     ( 1'b0                           ),
     .en_i      ( cnt_up ^ cnt_down              ),
     .load_i    ( 1'b0                           ),
     .down_i    ( cnt_down                       ),
@@ -126,7 +131,7 @@ module obi_demux_intf #(
   /// The maximum number of outstanding transactions.
   parameter int unsigned       NumMaxTrans = 32'd0,
   /// The type of the port select signal.
-  parameter type               select_t    = logic [cf_math_pkg::idx_width(NumMgrPorts)-1:0]
+  parameter type               select_t    = logic [cc_pkg::idx_width(NumMgrPorts)-1:0]
 ) (
   input logic         clk_i,
   input logic         rst_ni,
